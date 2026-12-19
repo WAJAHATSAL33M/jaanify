@@ -1,0 +1,351 @@
+{
+  "entities": {
+    "CoupleMembership": {
+      "title": "CoupleMembership",
+      "description": "Maps a user UID to their active or most recent couple document ID.",
+      "type": "object",
+      "properties": {
+        "coupleId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        }
+      },
+      "required": ["coupleId"]
+    },
+    "CoupleRecord": {
+      "title": "CoupleRecord",
+      "description": "Represents a mutually accepted two-person partnership.",
+      "type": "object",
+      "properties": {
+        "first": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "second": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "active": { "type": "boolean" },
+        "startDate": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "endedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["first", "second", "active", "startDate", "createdAt"]
+    },
+    "SeparationRequest": {
+      "title": "SeparationRequest",
+      "description": "Mutual consent separation request initiated by one partner and reviewed by the other.",
+      "type": "object",
+      "properties": {
+        "coupleId": { "type": "string" },
+        "requestedBy": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "approved", "declined", "cancelled"] },
+        "expiresAtMs": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["coupleId", "requestedBy", "status", "createdAt"]
+    },
+    "DirectoryUser": {
+      "title": "DirectoryUser",
+      "description": "Discoverable profile card for starting direct chats and calls with other Jaanify users.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "name": { "type": "string", "maxLength": 100 },
+        "username": { "type": "string", "maxLength": 30 },
+        "photo": { "type": "string" },
+        "bio": { "type": "string", "maxLength": 200 },
+        "verified": { "type": "boolean" },
+        "online": { "type": "boolean" }
+      },
+      "required": ["uid", "name"]
+    },
+    "DirectChat": {
+      "title": "DirectChat",
+      "description": "Two-participant WhatsApp-style direct conversation.",
+      "type": "object",
+      "properties": {
+        "participants": { "type": "array", "items": { "type": "string" } },
+        "lastMessageText": { "type": "string" },
+        "archivedBy": { "type": "array", "items": { "type": "string" } },
+        "lockedBy": { "type": "array", "items": { "type": "string" } },
+        "hiddenBy": { "type": "array", "items": { "type": "string" } }
+      },
+      "required": ["participants"]
+    },
+    "GroupChat": {
+      "title": "GroupChat",
+      "description": "Multi-member WhatsApp-style group conversation with archive, hide, lock, and group call support.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 60 },
+        "memberUids": { "type": "array", "items": { "type": "string" } },
+        "archivedBy": { "type": "array", "items": { "type": "string" } },
+        "lockedBy": { "type": "array", "items": { "type": "string" } },
+        "hiddenBy": { "type": "array", "items": { "type": "string" } }
+      },
+      "required": ["name", "memberUids"]
+    },
+    "CallRecord": {
+      "title": "CallRecord",
+      "description": "WebRTC audio/video call signaling document and call history log.",
+      "type": "object",
+      "properties": {
+        "participants": { "type": "array", "items": { "type": "string" } },
+        "callerUid": { "type": "string" },
+        "calleeUid": { "type": "string" },
+        "callType": { "type": "string", "enum": ["audio", "video"] },
+        "status": { "type": "string", "enum": ["ringing", "active", "ended", "declined", "missed"] },
+        "durationSec": { "type": "number" }
+      },
+      "required": ["participants", "callerUid", "calleeUid", "callType", "status"]
+    },
+    "VerificationRecord": {
+      "title": "VerificationRecord",
+      "description": "KYC identity verification record submitted by user and approved or rejected by an admin.",
+      "type": "object",
+      "properties": {
+        "status": { "type": "string", "enum": ["unverified", "pending", "verified", "rejected"] },
+        "idDocType": { "type": "string" },
+        "applicantName": { "type": "string" },
+        "applicantEmail": { "type": "string" },
+        "applicantPhone": { "type": "string" },
+        "emailVerified": { "type": "boolean" },
+        "phoneVerified": { "type": "boolean" },
+        "reviewedBy": { "type": "string" },
+        "reviewNote": { "type": "string" }
+      },
+      "required": ["status"]
+    },
+    "UserPrivacySettings": {
+      "title": "UserPrivacySettings",
+      "description": "Owner-only privacy and notification preferences.",
+      "type": "object",
+      "properties": {
+        "lastSeen": { "type": "boolean" },
+        "onlineStatus": { "type": "boolean" },
+        "readReceipts": { "type": "boolean" },
+        "hidePhoneNumber": { "type": "boolean" }
+      }
+    },
+    "IncomingInvite": {
+      "title": "IncomingInvite",
+      "description": "Partner invitation received by a recipient user from a sender UID.",
+      "type": "object",
+      "properties": {
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["createdAt"]
+    },
+    "OutgoingInvite": {
+      "title": "OutgoingInvite",
+      "description": "Owner-only record of an invitation sent to a recipient UID.",
+      "type": "object",
+      "properties": {
+        "recipientUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recipientUid", "createdAt"]
+    },
+    "CoupleProfile": {
+      "title": "CoupleProfile",
+      "description": "User profile private by default and readable by an active partner only when shared is true.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 100 },
+        "username": { "type": "string", "maxLength": 30 },
+        "nickname": { "type": "string", "maxLength": 100 },
+        "birthday": { "type": "string", "maxLength": 10 },
+        "bio": { "type": "string", "maxLength": 800 },
+        "occupation": { "type": "string", "maxLength": 120 },
+        "hobbies": { "type": "string", "maxLength": 400 },
+        "interests": { "type": "string", "maxLength": 400 },
+        "food": { "type": "string", "maxLength": 240 },
+        "color": { "type": "string", "maxLength": 80 },
+        "music": { "type": "string", "maxLength": 240 },
+        "places": { "type": "string", "maxLength": 400 },
+        "photo": { "type": "string" },
+        "coverPhoto": { "type": "string" },
+        "preferences": { "type": "string", "maxLength": 4000 },
+        "shared": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "shared", "updatedAt"]
+    },
+    "PartnerMessage": {
+      "title": "PartnerMessage",
+      "description": "Real-time text or photo message inside a conversation.",
+      "type": "object",
+      "properties": {
+        "text": { "type": "string", "maxLength": 2000 },
+        "imageUrl": { "type": "string" },
+        "author": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["author", "createdAt"]
+    },
+    "CoupleEntry": {
+      "title": "CoupleEntry",
+      "description": "Shared Couple Space entry (dates, memories, wishlist, goals, notes).",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 1500 },
+        "author": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "description", "author", "createdAt", "updatedAt"]
+    },
+    "PersonalReminder": {
+      "title": "PersonalReminder",
+      "description": "Owner-only personal reminder stored privately under couplePersonal.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "author": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "when": { "type": "string", "format": "date-time" },
+        "repeat": { "type": "string", "enum": ["None", "Daily", "Weekly", "Monthly", "Yearly"] },
+        "priority": { "type": "string", "enum": ["Low", "Normal", "High"] },
+        "notify": { "type": "boolean" },
+        "completed": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "description", "author", "when", "repeat", "priority", "notify", "completed", "createdAt", "updatedAt"]
+    },
+    "FavoriteNote": {
+      "title": "FavoriteNote",
+      "description": "Owner-only bookmark of a shared Love Note.",
+      "type": "object",
+      "properties": {
+        "coupleId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["coupleId", "createdAt"]
+    },
+    "CoupleEntitlement": {
+      "title": "CoupleEntitlement",
+      "description": "Server-verified Google Play Billing subscription entitlement (read-only for clients).",
+      "type": "object",
+      "properties": {
+        "active": { "type": "boolean" },
+        "planId": { "type": "string", "maxLength": 100 },
+        "expiresAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["active"]
+    },
+    "SupportTicket": {
+      "title": "SupportTicket",
+      "description": "User-submitted help and support ticket.",
+      "type": "object",
+      "properties": {
+        "author": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "category": { "type": "string", "enum": ["Account", "Pairing", "Privacy", "Bug", "Feedback"] },
+        "subject": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["author", "category", "subject", "message", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/userDirectory/{uid}": {
+      "schema": { "$ref": "#/entities/DirectoryUser" },
+      "description": "Signed-in user directory for starting chats and calls."
+    },
+    "/directChats/{chatId}": {
+      "schema": { "$ref": "#/entities/DirectChat" },
+      "description": "Direct two-person chat thread metadata."
+    },
+    "/directChats/{chatId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/PartnerMessage" },
+      "description": "Direct chat messages accessible strictly to chat participants."
+    },
+    "/groupChats/{groupId}": {
+      "schema": { "$ref": "#/entities/GroupChat" },
+      "description": "Multi-member WhatsApp-style group chat metadata."
+    },
+    "/groupChats/{groupId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/PartnerMessage" },
+      "description": "Group chat messages accessible strictly to group members."
+    },
+    "/calls/{callId}": {
+      "schema": { "$ref": "#/entities/CallRecord" },
+      "description": "WebRTC direct and group audio/video call signaling and history."
+    },
+    "/userVerifications/{uid}": {
+      "schema": { "$ref": "#/entities/VerificationRecord" },
+      "description": "Owner-only identity / KYC verification status."
+    },
+    "/userSettings/{uid}": {
+      "schema": { "$ref": "#/entities/UserPrivacySettings" },
+      "description": "Owner-only privacy and notification preferences."
+    },
+    "/coupleMemberships/{uid}": {
+      "schema": { "$ref": "#/entities/CoupleMembership" },
+      "description": "Owner-readable pointer to a user's couple document."
+    },
+    "/couples/{coupleId}": {
+      "schema": { "$ref": "#/entities/CoupleRecord" },
+      "description": "Active partnership root document."
+    },
+    "/couples/{coupleId}/separation/{docId}": {
+      "schema": { "$ref": "#/entities/SeparationRequest" },
+      "description": "Mutual consent separation request between active partners."
+    },
+    "/couples/{coupleId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/PartnerMessage" },
+      "description": "Private partner chat messages accessible strictly to active members."
+    },
+    "/couples/{coupleId}/dates/{entryId}": {
+      "schema": { "$ref": "#/entities/CoupleEntry" },
+      "description": "Shared Important Dates entries."
+    },
+    "/couples/{coupleId}/memories/{entryId}": {
+      "schema": { "$ref": "#/entities/CoupleEntry" },
+      "description": "Shared Memories entries."
+    },
+    "/couples/{coupleId}/wishlist/{entryId}": {
+      "schema": { "$ref": "#/entities/CoupleEntry" },
+      "description": "Shared Wishlist entries."
+    },
+    "/couples/{coupleId}/goals/{entryId}": {
+      "schema": { "$ref": "#/entities/CoupleEntry" },
+      "description": "Shared Goals entries."
+    },
+    "/couples/{coupleId}/notes/{entryId}": {
+      "schema": { "$ref": "#/entities/CoupleEntry" },
+      "description": "Shared Love Notes entries."
+    },
+    "/coupleInvites/{recipientUid}/incoming/{senderUid}": {
+      "schema": { "$ref": "#/entities/IncomingInvite" },
+      "description": "Pending invitations addressed to recipientUid."
+    },
+    "/couplePersonal/{uid}/outgoingInvites/{recipientUid}": {
+      "schema": { "$ref": "#/entities/OutgoingInvite" },
+      "description": "Owner-only tracking of pending invitations sent by uid."
+    },
+    "/couplePersonal/{uid}/selfMessages/{messageId}": {
+      "schema": { "$ref": "#/entities/PartnerMessage" },
+      "description": "Owner-only Message Yourself personal notes."
+    },
+    "/couplePersonal/{uid}/reminders/{reminderId}": {
+      "schema": { "$ref": "#/entities/PersonalReminder" },
+      "description": "Owner-only personal reminders."
+    },
+    "/couplePersonal/{uid}/favorites/{noteId}": {
+      "schema": { "$ref": "#/entities/FavoriteNote" },
+      "description": "Owner-only favorited Love Notes."
+    },
+    "/coupleProfiles/{uid}": {
+      "schema": { "$ref": "#/entities/CoupleProfile" },
+      "description": "User profile; partner readable only when shared is true in an active couple."
+    },
+    "/coupleEntitlements/{uid}": {
+      "schema": { "$ref": "#/entities/CoupleEntitlement" },
+      "description": "Server-verified Google Play subscription entitlement."
+    },
+    "/supportTickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/SupportTicket" },
+      "description": "Write-only user support tickets."
+    }
+  }
+}

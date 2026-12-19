@@ -1,0 +1,122 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Inter", system-ui, -apple-system, sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --color-blush: #FFF5FA;
+  --color-blush-soft: #FFF0F7;
+  --color-rose-primary: #E30076;
+  --color-rose-deep: #C4005C;
+  --color-rose-ink: #101828;
+  --color-rose-muted: #6A7282;
+  --color-rose-border: #F3E4EC;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    min-height: 100%;
+    overflow-x: hidden;
+    overscroll-behavior: none;
+    background-color: #FFF5FA;
+    color: #101828;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  * {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  *::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+  }
+
+  :where(button, a, input, select, textarea):focus-visible {
+    outline: 2px solid #E30076;
+    outline-offset: 2px;
+  }
+}
+
+/* Soft ambient blush-pink background matching chatting-app-lake-eight.vercel.app */
+.jaanify-canvas {
+  background:
+    radial-gradient(circle at 12% 8%, rgba(255, 198, 228, 0.42) 0%, rgba(255, 245, 250, 0) 42%),
+    radial-gradient(circle at 88% 88%, rgba(255, 206, 232, 0.36) 0%, rgba(255, 245, 250, 0) 44%),
+    #FFF5FA;
+}
+
+/* Signup / Auth soft blush halo background matching ref-signup.png */
+.jaanify-auth-canvas {
+  background:
+    radial-gradient(circle at 15% 10%, rgba(255, 190, 224, 0.52) 0%, rgba(255, 247, 251, 0) 46%),
+    radial-gradient(circle at 85% 92%, rgba(255, 196, 228, 0.5) 0%, rgba(255, 247, 251, 0) 48%),
+    #FFF7FB;
+}
+
+/* Pure crisp white card with airy pink-tinted elevation and hairline border (NO heavy pink outline) */
+.jaanify-card {
+  background: #ffffff;
+  border: 1px solid rgba(252, 231, 243, 0.72);
+  box-shadow: 0 6px 24px -4px rgba(227, 0, 118, 0.08), 0 1px 3px rgba(16, 24, 40, 0.03);
+}
+
+/* Vibrant magenta CTA button matching ref-signup.png & ref-empty-top.png */
+.jaanify-pink-btn {
+  background: linear-gradient(90deg, #F60880 0%, #D9006E 100%);
+  box-shadow: 0 8px 20px -4px rgba(227, 0, 118, 0.36);
+}
+
+.jaanify-pink-btn:hover {
+  background: linear-gradient(90deg, #E30076 0%, #C4005C 100%);
+}
+
+/* Subtle clean input styling matching ref-signup.png */
+.jaanify-input {
+  background: #ffffff;
+  border: 1px solid #E5E7EB;
+  color: #101828;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.jaanify-input::placeholder {
+  color: #9CA3AF;
+}
+
+.jaanify-input:focus {
+  border-color: #E30076;
+  box-shadow: 0 0 0 3px rgba(227, 0, 118, 0.08);
+  outline: none;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.pb-safe {
+  padding-bottom: max(0.35rem, env(safe-area-inset-bottom));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "Jaanify",
+  "description": "Private partner chat, Couple Space, and personal reminders powered by Firebase.",
+  "requestFramePermissions": [
+    "microphone",
+    "camera"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
