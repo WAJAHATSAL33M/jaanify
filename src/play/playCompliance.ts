@@ -22,7 +22,7 @@ const VALID_SHA256_FINGERPRINT_REGEX = /^([0-9A-F]{2}:){31}[0-9A-F]{2}$/;
  * Override anytime via the ANDROID_SHA256_FINGERPRINTS environment variable.
  */
 export const DEFAULT_ANDROID_SHA256_FINGERPRINTS =
-  "84:AD:E9:49:F7:93:A1:BE:B6:3B:65:A4:12:14:B5:B2:7F:74:A5:32:56:D0:A3:77:1A:36:5C:92:32:E2:A7:90";
+  "33:A2:85:F4:FB:63:EA:6B:FD:B6:C9:3D:8D:19:AC:99:69:0D:4A:58:9A:F1:54:B4:3C:0E:69:2D:B7:27:8C:16";
 
 export function normalizeAndroidPackageName(raw: string | undefined): string {
   const trimmed = (raw ?? "").trim();

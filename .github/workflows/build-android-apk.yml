@@ -23,7 +23,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: package.json
+          cache-dependency-path: package-lock.json
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -44,6 +44,13 @@ jobs:
           else
             npm install --legacy-peer-deps
           fi
+
+      - name: Configure Firebase Android app (optional)
+        if: ${{ vars.ANDROID_GOOGLE_SERVICES_JSON_BASE64 != '' }}
+        env:
+          ANDROID_GOOGLE_SERVICES_JSON_BASE64: ${{ vars.ANDROID_GOOGLE_SERVICES_JSON_BASE64 }}
+        run: |
+          printf '%s' "$ANDROID_GOOGLE_SERVICES_JSON_BASE64" | base64 --decode > android/app/google-services.json
 
       - name: Build web app and sync Capacitor
         run: npm run cap:sync

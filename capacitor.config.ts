@@ -31,6 +31,11 @@ const config: CapacitorConfig = {
     PushNotifications: {
       presentationOptions: ["badge", "sound", "alert"],
     },
+    StatusBar: {
+      overlaysWebView: false,
+      backgroundColor: "#FFF5FA",
+      style: "LIGHT",
+    },
     FirebaseAuthentication: {
       skipNativeAuth: false,
       providers: ["phone", "google.com"],

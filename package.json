@@ -15,9 +15,13 @@
     "cap:android": "cap open android"
   },
   "dependencies": {
+    "@capacitor/app": "8",
+    "@capacitor-firebase/authentication": "8.7.0",
     "@capacitor/android": "8",
     "@capacitor/cli": "8",
     "@capacitor/core": "8",
+    "@capacitor/push-notifications": "8",
+    "@capacitor/status-bar": "8",
     "@google/genai": "^2.4.0",
     "@tailwindcss/vite": "^4.3.3",
     "@vitejs/plugin-react": "^6.1.1",

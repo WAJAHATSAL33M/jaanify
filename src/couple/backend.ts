@@ -1,3 +1,5 @@
+import { FirebaseAuthentication } from "@capacitor-firebase/authentication";
+import { Capacitor } from "@capacitor/core";
 import { resolveApiUrl } from "../config/apiBase";
 import {
   createUserWithEmailAndPassword,
@@ -8,17 +10,20 @@ import {
   linkWithPhoneNumber,
   linkWithPopup,
   onAuthStateChanged,
+  PhoneAuthProvider,
   reauthenticateWithCredential,
   RecaptchaVerifier,
   sendEmailVerification,
   sendPasswordResetEmail,
   signInWithCustomToken,
+  signInWithCredential,
   signInWithEmailAndPassword,
   signInWithPhoneNumber,
   signInWithPopup,
   signOut,
   updateProfile,
   type ConfirmationResult,
+  type UserCredential,
 } from "firebase/auth";
 import {
   addDoc,
@@ -86,6 +91,7 @@ import {
 } from "./model";
 import { matchDirectoryUserByQuery } from "./contacts";
 import { getJaanifyFirebase, handleFirestoreError, OperationType } from "./firebase";
+import { clearNativePushToken } from "../notifications/nativeNotifications";
 
 export interface SendMessageOptions {
   imageUrl?: string;
@@ -676,13 +682,19 @@ function formatAuthError(error: unknown, fallback: string): Error {
           ? `reCAPTCHA check failed on ${host}. Add "${host}" under Firebase Authentication → Settings → Authorized domains, then refresh.`
           : "reCAPTCHA security check failed. Add this domain to Authorized domains in Firebase Console and refresh."
       );
-    case "auth/invalid-app-credential":
-    case "auth/app-not-authorized":
     case "auth/unauthorized-domain":
       return new Error(
         host
           ? `This domain (${host}) is not authorized for Firebase Authentication. Add "${host}" in Firebase Authentication → Settings → Authorized domains, then refresh.`
           : "Add this app domain to Authorized domains in your Firebase Authentication console."
+      );
+    case "auth/invalid-app-credential":
+      return new Error(
+        "Firebase could not verify this app for phone authentication (auth/invalid-app-credential). Check Phone sign-in and reCAPTCHA app verification in Firebase."
+      );
+    case "auth/app-not-authorized":
+      return new Error(
+        "This app is not authorized to use Firebase Phone Authentication (auth/app-not-authorized). Check the Firebase project and API key restrictions."
       );
     case "auth/missing-app-credential":
       return new Error("reCAPTCHA verification did not finish. Refresh the page and try again.");
@@ -732,8 +744,62 @@ export function createFirebaseBackend(): JaanifyBackend {
   const { auth, db, projectId } = getJaanifyFirebase();
   let recaptchaVerifier: RecaptchaVerifier | null = null;
   const pendingConfirmations = new Map<string, ConfirmationResult>();
+  const nativePhoneVerificationIds = new Set<string>();
   let phoneOnboardingPending = false;
   const authOverrides = new Set<() => void>();
+
+  const startNativePhoneVerification = async (e164Phone: string): Promise<string> => {
+    if (!Capacitor.isPluginAvailable("FirebaseAuthentication")) {
+      throw new Error("Native Firebase Authentication is unavailable. Sync the Android project and rebuild.");
+    }
+
+    let resolveCodeSent!: (verificationId: string) => void;
+    let rejectCodeSent!: (error: Error) => void;
+    let timeout: ReturnType<typeof setTimeout> | null = null;
+    const codeSentPromise = new Promise<string>((resolve, reject) => {
+      resolveCodeSent = resolve;
+      rejectCodeSent = reject;
+      timeout = setTimeout(
+        () => reject(new Error("Timed out waiting for Firebase to send the SMS code.")),
+        60_000
+      );
+    });
+
+    let codeSentListener: Awaited<ReturnType<typeof FirebaseAuthentication.addListener>> | null =
+      null;
+    let failureListener: Awaited<ReturnType<typeof FirebaseAuthentication.addListener>> | null =
+      null;
+    try {
+      codeSentListener = await FirebaseAuthentication.addListener("phoneCodeSent", (event) => {
+        resolveCodeSent(event.verificationId);
+      });
+      failureListener = await FirebaseAuthentication.addListener(
+        "phoneVerificationFailed",
+        (event) => {
+          rejectCodeSent(Object.assign(new Error(event.message), event.code ? { code: event.code } : {}));
+        }
+      );
+
+      const request = FirebaseAuthentication.signInWithPhoneNumber({
+        phoneNumber: e164Phone.trim(),
+        skipNativeAuth: true,
+        timeout: 0,
+      });
+      const verificationId = await Promise.race([
+        codeSentPromise,
+        request.then(() => codeSentPromise),
+      ]);
+      await request;
+      nativePhoneVerificationIds.add(verificationId);
+      return verificationId;
+    } catch (error) {
+      throw formatAuthError(error, "Could not send SMS verification code using native Firebase Auth.");
+    } finally {
+      if (timeout) clearTimeout(timeout);
+      await codeSentListener?.remove();
+      await failureListener?.remove();
+    }
+  };
 
   return {
     mode: "firebase",
@@ -894,6 +960,10 @@ export function createFirebaseBackend(): JaanifyBackend {
       const phoneError = validatePhoneNumber(e164Phone);
       if (phoneError) throw new Error(phoneError);
 
+      if (Capacitor.getPlatform() === "android") {
+        return startNativePhoneVerification(e164Phone);
+      }
+
       // Prefer custom reCAPTCHA-free SMS OTP + signInWithCustomToken when configured on the server
       try {
         const cfgResp = await fetch(resolveApiUrl("/api/auth/phone-otp/config"));
@@ -1010,14 +1080,26 @@ export function createFirebaseBackend(): JaanifyBackend {
         }
       }
 
+      const isNativeVerification = nativePhoneVerificationIds.has(verificationId);
       const confirmation = pendingConfirmations.get(verificationId);
-      if (!confirmation) {
+      if (!isNativeVerification && !confirmation) {
         throw new Error("Verification session expired. Request a fresh SMS code.");
       }
       try {
         phoneOnboardingPending = true;
-        const credential = await confirmation.confirm(code.trim());
-        pendingConfirmations.delete(verificationId);
+        let credential: UserCredential;
+        if (isNativeVerification) {
+          credential = await signInWithCredential(
+            auth,
+            PhoneAuthProvider.credential(verificationId, code.trim())
+          );
+          nativePhoneVerificationIds.delete(verificationId);
+        } else if (confirmation) {
+          credential = await confirmation.confirm(code.trim());
+          pendingConfirmations.delete(verificationId);
+        } else {
+          throw new Error("Verification session expired. Request a fresh SMS code.");
+        }
         const profileSnap = await getDoc(doc(db, "coupleProfiles", credential.user.uid)).catch(
           () => null
         );
@@ -1485,6 +1567,10 @@ export function createFirebaseBackend(): JaanifyBackend {
       const phoneError = validatePhoneNumber(e164Phone);
       if (phoneError) throw new Error(phoneError);
 
+      if (Capacitor.getPlatform() === "android") {
+        return startNativePhoneVerification(e164Phone);
+      }
+
       const hostEl =
         typeof document !== "undefined" ? document.getElementById(recaptchaContainerId) : null;
 
@@ -1530,13 +1616,27 @@ export function createFirebaseBackend(): JaanifyBackend {
     async confirmLinkPhoneNumber(verificationId, code) {
       const otpError = validateOtpCode(code);
       if (otpError) throw new Error(otpError);
+      const isNativeVerification = nativePhoneVerificationIds.has(verificationId);
       const confirmation = pendingConfirmations.get(verificationId);
-      if (!confirmation) {
+      if (!isNativeVerification && !confirmation) {
         throw new Error("SMS session expired. Request a new 6-digit code.");
       }
       try {
-        const credential = await confirmation.confirm(code.trim());
-        pendingConfirmations.delete(verificationId);
+        const user = auth.currentUser;
+        if (!user) throw new Error("You must be signed in first.");
+        let credential: UserCredential;
+        if (isNativeVerification) {
+          credential = await linkWithCredential(
+            user,
+            PhoneAuthProvider.credential(verificationId, code.trim())
+          );
+          nativePhoneVerificationIds.delete(verificationId);
+        } else if (confirmation) {
+          credential = await confirmation.confirm(code.trim());
+          pendingConfirmations.delete(verificationId);
+        } else {
+          throw new Error("SMS session expired. Request a new 6-digit code.");
+        }
         await credential.user.reload().catch(() => {});
         const verifiedPhone = credential.user.phoneNumber ?? "";
         if (verifiedPhone) {
@@ -1567,6 +1667,9 @@ export function createFirebaseBackend(): JaanifyBackend {
       phoneOnboardingPending = false;
       const uid = auth.currentUser?.uid;
       if (uid) {
+        await clearNativePushToken(uid).catch((error: unknown) => {
+          console.error("Could not remove the device push token before logout.", error);
+        });
         await updateDoc(doc(db, "userDirectory", uid), {
           online: false,
           lastSeen: serverTimestamp(),
@@ -1594,6 +1697,9 @@ export function createFirebaseBackend(): JaanifyBackend {
       }
 
       try {
+        await clearNativePushToken(uid).catch((error: unknown) => {
+          console.error("Could not remove the device push token before account deletion.", error);
+        });
         if (activeCoupleId) {
           await updateDoc(doc(db, "couples", activeCoupleId), {
             active: false,

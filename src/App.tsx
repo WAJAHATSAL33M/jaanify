@@ -967,6 +967,45 @@ function JaanifyShell() {
     return () => navigator.serviceWorker.removeEventListener("message", listener);
   }, []);
 
+  const nativePushActionRef = useRef<(detail: unknown) => void>(() => {});
+  nativePushActionRef.current = (detail: unknown) => {
+    if (!detail || typeof detail !== "object") return;
+    const data = detail as Record<string, unknown>;
+    let target: unknown = data.target;
+    if (typeof target === "string") {
+      try {
+        target = JSON.parse(target) as unknown;
+      } catch {
+        return;
+      }
+    }
+    if (!target || typeof target !== "object") return;
+    const route = target as Record<string, unknown>;
+    if (route.kind === "incoming_call" && typeof route.callId === "string") {
+      navigateNotificationTarget({ kind: "incoming_call", callId: route.callId });
+    } else if (route.kind === "direct_chat" && typeof route.chatId === "string") {
+      navigateNotificationTarget({ kind: "direct_chat", chatId: route.chatId });
+    } else if (route.kind === "group_chat" && typeof route.groupId === "string") {
+      navigateNotificationTarget({ kind: "group_chat", groupId: route.groupId });
+    } else if (route.kind === "partner_chat") {
+      navigateNotificationTarget({ kind: "partner_chat" });
+    } else if (route.kind === "separation") {
+      navigateNotificationTarget({ kind: "separation" });
+    } else if (route.kind === "reminders") {
+      navigateNotificationTarget({ kind: "reminders" });
+    } else if (route.kind === "notifications") {
+      navigateNotificationTarget({ kind: "notifications" });
+    }
+  };
+
+  useEffect(() => {
+    const listener = (event: Event) => {
+      nativePushActionRef.current((event as CustomEvent<unknown>).detail);
+    };
+    window.addEventListener("jaanify-push-action", listener);
+    return () => window.removeEventListener("jaanify-push-action", listener);
+  }, []);
+
   // Real-time alert & popup dispatcher for calls, direct/group/partner chats, invites & reminders
   useEffect(() => {
     if (!authReady || !uid) return;

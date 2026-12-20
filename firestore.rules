@@ -238,6 +238,18 @@ service cloud.firestore {
       allow create, update, delete: if isSignedIn() && isValidId(uid) && request.auth.uid == uid;
     }
 
+    match /pushTokens/{uid}/devices/{deviceId} {
+      allow read: if false;
+      allow create, update: if isSignedIn()
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['token', 'platform', 'updatedAt'])
+        && request.resource.data.token is string
+        && request.resource.data.token.size() > 0
+        && request.resource.data.token.size() <= 4096
+        && request.resource.data.platform == 'android';
+      allow delete: if isSignedIn() && request.auth.uid == uid;
+    }
+
     // 1e. Multi-User Direct Chats (Strictly 2-participant access)
     match /directChats/{chatId} {
       allow get, list: if isSignedIn() && (request.auth.uid in resource.data.participants);

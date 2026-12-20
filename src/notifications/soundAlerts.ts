@@ -1,4 +1,6 @@
 import type { JaanifyAlertItem } from "./notificationEngine";
+import { Capacitor } from "@capacitor/core";
+import { PushNotifications } from "@capacitor/push-notifications";
 
 export type BrowserNotificationPermission = NotificationPermission | "unsupported";
 
@@ -147,6 +149,13 @@ export function stopDeviceVibration(): void {
 }
 
 export function getBrowserNotificationPermission(): BrowserNotificationPermission {
+  if (Capacitor.getPlatform() === "android") {
+    const savedPermission = localStorage.getItem("jaanify.android.notification-permission");
+    if (savedPermission === "granted" || savedPermission === "denied") {
+      return savedPermission;
+    }
+    return "default";
+  }
   if (typeof window === "undefined" || !("Notification" in window)) {
     return "unsupported";
   }
@@ -154,6 +163,17 @@ export function getBrowserNotificationPermission(): BrowserNotificationPermissio
 }
 
 export async function requestBrowserNotificationPermission(): Promise<BrowserNotificationPermission> {
+  if (Capacitor.getPlatform() === "android") {
+    const permission = await PushNotifications.requestPermissions();
+    const result =
+      permission.receive === "granted"
+        ? "granted"
+        : permission.receive === "denied"
+          ? "denied"
+          : "default";
+    localStorage.setItem("jaanify.android.notification-permission", result);
+    return result;
+  }
   if (typeof window === "undefined" || !("Notification" in window)) {
     return "unsupported";
   }

@@ -23,6 +23,11 @@
 				"alert"
 			]
 		},
+		"StatusBar": {
+			"overlaysWebView": false,
+			"backgroundColor": "#FFF5FA",
+			"style": "LIGHT"
+		},
 		"FirebaseAuthentication": {
 			"skipNativeAuth": false,
 			"providers": [
