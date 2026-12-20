@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="colorPrimary">#E30076</color>
+    <color name="colorPrimaryDark">#FFF5FA</color>
+    <color name="colorAccent">#E30076</color>
+    <color name="jaanify_surface">#FFF5FA</color>
+</resources>

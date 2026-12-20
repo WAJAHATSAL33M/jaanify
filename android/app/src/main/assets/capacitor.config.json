@@ -1,0 +1,34 @@
+{
+	"appId": "com.jaanify.app",
+	"appName": "Jaanify",
+	"webDir": "dist",
+	"backgroundColor": "#FFF5FA",
+	"server": {
+		"androidScheme": "https",
+		"iosScheme": "capacitor"
+	},
+	"ios": {
+		"contentInset": "automatic"
+	},
+	"android": {
+		"allowMixedContent": false,
+		"captureInput": true,
+		"webContentsDebuggingEnabled": false
+	},
+	"plugins": {
+		"PushNotifications": {
+			"presentationOptions": [
+				"badge",
+				"sound",
+				"alert"
+			]
+		},
+		"FirebaseAuthentication": {
+			"skipNativeAuth": false,
+			"providers": [
+				"phone",
+				"google.com"
+			]
+		}
+	}
+}

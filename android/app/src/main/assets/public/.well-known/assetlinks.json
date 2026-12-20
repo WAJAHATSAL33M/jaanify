@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.jaanify.app",
+      "sha256_cert_fingerprints": [
+        "84:AD:E9:49:F7:93:A1:BE:B6:3B:65:A4:12:14:B5:B2:7F:74:A5:32:56:D0:A3:77:1A:36:5C:92:32:E2:A7:90"
+      ]
+    }
+  }
+]

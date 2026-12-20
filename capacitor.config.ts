@@ -1,19 +1,20 @@
+import type { CapacitorConfig } from "@capacitor/cli";
+
 /**
- * Capacitor configuration for wrapping Jaanify into native Android (.aab) and iOS (.ipa) builds.
+ * Capacitor configuration for wrapping Jaanify into a native Android (.apk / .aab)
+ * and iOS (.ipa) shell with zero browser URL bar.
  *
- * Build steps on your computer with Android Studio installed:
+ * Build steps in Android Studio:
  *   1. Set VITE_API_BASE_URL="https://<YOUR_LIVE_DEPLOYED_URL>" in your local .env
- *   2. npm install @capacitor/core @capacitor/cli @capacitor/android
- *   3. Optional native plugins:
- *        npm install @capacitor-firebase/authentication @capacitor/push-notifications @capacitor/haptics
- *   4. npm run build && npx cap add android && npx cap sync android
- *   5. Place Firebase google-services.json in android/app/google-services.json
- *   6. npx cap open android  -> Build -> Generate Signed App Bundle / APK (.aab)
+ *   2. npm run cap:sync
+ *   3. Optional: place Firebase google-services.json in android/app/google-services.json
+ *   4. npm run cap:android  -> Build -> Generate Signed App Bundle / APK
  */
-const config = {
+const config: CapacitorConfig = {
   appId: "com.jaanify.app",
   appName: "Jaanify",
   webDir: "dist",
+  backgroundColor: "#FFF5FA",
   server: {
     androidScheme: "https",
     iosScheme: "capacitor",
